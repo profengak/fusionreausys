@@ -75,5 +75,5 @@ REAUSYS Fusion supports the following acquisition modes:
 Clone the repository:
 
 ```bash
-git clone https://github.com/your-username/reausys-fusion.git
+git clone https://github.com/profengak/fusionreausys.git
 cd reausys-fusion
