@@ -1,6 +1,13 @@
 # main.py
+from collections import deque
+
 import sys
 import os
+
+
+
+
+
 import time
 from collections import deque
 from typing import Dict, Optional, Set, List, Tuple
@@ -31,6 +38,7 @@ from pages.camera_page import CameraPage
 from pages.fusion_page import FusionPage
 from pages.dashboard_page import DashboardPage
 from pages.about_page import AboutPage
+from pages.benchmark_page import BenchmarkPage
 
 
 
@@ -68,9 +76,36 @@ class MainWindow(QMainWindow):
     """
     def __init__(self):
         super().__init__()
+
+        self.imu_hist_yaw = {i: deque(maxlen=250) for i in range(1, 5)}
         self.selected_joint = "Cotovelo direito"  # default
+        self.set_selected_joints([self.selected_joint])
         self.setWindowTitle("FusionRehabSys - v2 (Pages)")
         self.resize(1500, 900)
+
+        # ===== Benchmark (ângulo da junta selecionada) =====
+        self.bench_joint = None  # nome da junta em benchmark (ex: "Cotovelo direito")
+
+        self.bench_angle_hist = {
+            "lite": deque(maxlen=250),
+            "full": deque(maxlen=250),
+            "heavy": deque(maxlen=250),
+        }
+
+        # ===== Benchmark (tempo) =====
+        self.bench_hist_infer_ms = {
+            "lite": deque(maxlen=250),
+            "full": deque(maxlen=250),
+            "heavy": deque(maxlen=250),
+        }
+
+        self.bench_hist_lag_ms = {
+            "lite": deque(maxlen=250),
+            "full": deque(maxlen=250),
+            "heavy": deque(maxlen=250),
+        }
+
+        self.bench_enabled = False
 
         # -------------------------
         # Estado compartilhado
@@ -94,6 +129,11 @@ class MainWindow(QMainWindow):
         self.imu_hist_roll = {i: deque(maxlen=250) for i in range(1, 5)}
         self.imu_hist_pitch = {i: deque(maxlen=250) for i in range(1, 5)}
         self.fused_history = deque(maxlen=250)
+
+        self.bench_enabled = False
+        self.bench_skip = 0
+        self.bench_hist_infer_ms = {k: deque(maxlen=250) for k in ["lite", "full", "heavy"]}
+        self.bench_hist_lag_ms = {k: deque(maxlen=250) for k in ["lite", "full", "heavy"]}
 
         self.selected_joints: List[str] = []   # para páginas de visão
         self.fuse_pair: Tuple[int, int] = (1, 2)
@@ -164,9 +204,11 @@ class MainWindow(QMainWindow):
         self.btn_cam = QPushButton("Câmera")
         self.btn_fusion = QPushButton("Fusão")
         self.btn_dash = QPushButton("Dashboard")
+        self.btn_bench = QPushButton("Benchmark")
         self.btn_about = QPushButton("Sobre")
 
-        for b in (self.btn_home, self.btn_imu, self.btn_cam, self.btn_fusion, self.btn_dash, self.btn_about):
+
+        for b in (self.btn_home, self.btn_imu, self.btn_cam, self.btn_fusion, self.btn_dash, self.btn_bench, self.btn_about):
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.setStyleSheet("padding:10px; font-weight:900; border-radius:10px; background:#242432;")
             sv.addWidget(b)
@@ -177,6 +219,9 @@ class MainWindow(QMainWindow):
         # stacked pages
         self.stack = QStackedWidget()
         layout.addWidget(self.stack, 1)
+        self.benchmark_page = BenchmarkPage(self)
+        self.stack.addWidget(self.benchmark_page)
+        self.btn_bench.clicked.connect(lambda: self.stack.setCurrentWidget(self.benchmark_page))
 
         # instantiate pages (pass controller = self)
         self.home_page = HomePage(self)
@@ -226,6 +271,30 @@ class MainWindow(QMainWindow):
                 font-weight: 900;
             }
         """)
+
+    def set_benchmark_enabled(self, enabled: bool):
+        self.bench_enabled = bool(enabled)
+        fn = getattr(self.vision_worker, "set_benchmark", None)
+        if callable(fn):
+            fn(enabled=self.bench_enabled, skip=self.bench_skip)
+
+    def set_benchmark_skip(self, skip: int):
+        self.bench_skip = max(0, int(skip))
+        fn = getattr(self.vision_worker, "set_benchmark", None)
+        if callable(fn):
+            fn(enabled=self.bench_enabled, skip=self.bench_skip)
+
+    def set_benchmark_joint(self, joint_name: str):
+        self.bench_joint = joint_name
+
+        # opcional: limpar histórico ao trocar a junta
+        for k in ("lite", "full", "heavy"):
+            self.bench_angle_hist[k].clear()
+
+    def reset_benchmark_metrics(self):
+        for k in ("lite", "full", "heavy"):
+            self.bench_hist_infer_ms[k].clear()
+            self.bench_hist_lag_ms[k].clear()
 
     # ==========================================================
     # Workers
@@ -315,7 +384,7 @@ class MainWindow(QMainWindow):
             self.camera_worker.set_freeze(freeze)
 
     # -------- Serial / IMUs --------
-    def toggle_serial(self, port: str, baud: int = 115200):
+    def toggle_serial(self, port: str, baud: int = 230400):
         """
         Páginas podem chamar:
           controller.toggle_serial(port_text)
@@ -689,13 +758,45 @@ class MainWindow(QMainWindow):
         self.imu_last_ts[imu_id] = sample.ts
         self.imu_hist_roll[imu_id].append(sample.roll)
         self.imu_hist_pitch[imu_id].append(sample.pitch)
+        # se existir yaw no sample
+        syaw = getattr(sample, "yaw", None)
+        if syaw is not None:
+            self.imu_hist_yaw[imu_id].append(float(syaw))
 
-    def _on_vision_sample(self, sample: VisionSample):
+    def _on_vision_sample(self, sample):
+
+        # ============================
+        # MODO BENCHMARK
+        # ============================
+        if isinstance(sample, dict) and sample.get("type") == "benchmark":
+
+            # --- tempos ---
+            infer_ms = sample.get("infer_ms", {})
+            lag_ms = sample.get("lag_ms", {})
+
+            for k in ("lite", "full", "heavy"):
+                if k in infer_ms:
+                    self.bench_hist_infer_ms[k].append(float(infer_ms[k]))
+                if k in lag_ms:
+                    self.bench_hist_lag_ms[k].append(float(lag_ms[k]))
+
+            # --- ÂNGULO da junta selecionada ---
+            # self.bench_joint vem da BenchmarkPage (combo de juntas)
+            joint = self.bench_joint
+            angles_by_model = sample.get("angles_by_model", {})
+
+            if joint:
+                for k in ("lite", "full", "heavy"):
+                    angs = angles_by_model.get(k, {})
+                    if joint in angs:
+                        self.bench_angle_hist[k].append(float(angs[joint]))
+
+            return  # ⚠️ importante: não cai no modo normal
+
+        # ============================
+        # MODO NORMAL (CameraPage)
+        # ============================
         self.latest_vision = sample
-
-        print("Vision sample:",
-              "angles:", len(sample.angles),
-              "landmarks:", None if sample.landmarks is None else len(sample.landmarks))
 
         for j in self.selected_joints:
             if j in sample.angles:
@@ -894,11 +995,19 @@ class MainWindow(QMainWindow):
             "vision_hist": self.vision_hist,
             "imu_hist_roll": self.imu_hist_roll,
             "imu_hist_pitch": self.imu_hist_pitch,
+            "imu_hist_yaw": self.imu_hist_yaw,
             "fused_history": self.fused_history,
             "imu_latest": self.imu_latest,
             "latest_vision": self.latest_vision,
             "fuse_joint": self.fuse_joint,
             "fuse_pair": self.fuse_pair,
+            "bench_infer_ms": self.bench_hist_infer_ms,
+            "bench_lag_ms": self.bench_hist_lag_ms,
+            "bench_fps": float(CAM_FPS),
+            "bench_joint": self.bench_joint,
+            "bench_angle_hist": self.bench_angle_hist,
+            "bench_infer_ms": self.bench_hist_infer_ms,
+            "bench_enabled": self.bench_enabled,
         }
 
                            )
@@ -908,15 +1017,15 @@ class MainWindow(QMainWindow):
         Chama method_name(page, *args) se existir.
         Evita quebrar quando uma página ainda não implementou um handler.
         """
-        pages = [self.home_page, self.imu_page, self.camera_page, self.fusion_page, self.dashboard_page, self.about_page]
+        pages = [self.home_page, self.imu_page, self.camera_page, self.fusion_page, self.dashboard_page, self.benchmark_page, self.about_page]
         for p in pages:
             fn = getattr(p, method_name, None)
             if callable(fn):
                 try:
                     fn(*args)
-                except Exception:
-                    # não deixa uma página quebrar o app inteiro
-                    pass
+                except Exception as e:
+                    print(f"[notify_pages] ERRO em {p.__class__.__name__}.{method_name}: {e}")
+                    traceback.print_exc()
 
     # ==========================================================
     # Close
@@ -969,6 +1078,9 @@ class MainWindow(QMainWindow):
 
 def main():
     os.environ.setdefault("NO_AT_BRIDGE", "1")
+    os.environ["QT_OPENGL"] = "software"
+    os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
+    os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
 
     app = QApplication(sys.argv)
 

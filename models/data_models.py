@@ -27,6 +27,7 @@ ALL_JOINTS = [n for n, *_ in ANGLE_DEFS]
 class ImuSample:
     roll: float
     pitch: float
+    yaw: float
     ts: float
     frame_idx: int
 
