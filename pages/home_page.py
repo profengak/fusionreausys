@@ -9,13 +9,13 @@ class HomePage(QWidget):
 
         layout = QVBoxLayout(self)
 
-        title = QLabel("FusionRehabSys v2")
+        title = QLabel("Reausys Fusion v1")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("font-size: 26px; font-weight: 900;")
 
         subtitle = QLabel(
-            "Sistema de reabilitação multimodal\n"
-            "IMUs + Visão + Fusão + Reconstrução 3D"
+            "Multimodal Motor Rehabilitation System\n"
+            "IMUs + Vision + Fusion + 2D Reconstruct"
         )
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         subtitle.setStyleSheet("font-size: 14px;")
