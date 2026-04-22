@@ -2,16 +2,12 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="c82e9752-78b3-4657-911b-37cdfbcd64f5" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/pages/benchmark_page.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pages/BenchmarkPage.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pages/analyze_temporal_performance.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/data_models.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/data_models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pages/camera_page.py" beforeDir="false" afterPath="$PROJECT_DIR$/pages/camera_page.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pages/dashboard_page.py" beforeDir="false" afterPath="$PROJECT_DIR$/pages/dashboard_page.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/visualization/arm3d_widget.py" beforeDir="false" afterPath="$PROJECT_DIR$/visualization/arm3d_widget.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/workers/serial_worker.py" beforeDir="false" afterPath="$PROJECT_DIR$/workers/serial_worker.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/workers/vision_worker.py" beforeDir="false" afterPath="$PROJECT_DIR$/workers/vision_worker.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pages/fusion_page.py" beforeDir="false" afterPath="$PROJECT_DIR$/pages/fusion_page.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/workers/camera_worker.py" beforeDir="false" afterPath="$PROJECT_DIR$/workers/camera_worker.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,6 +36,10 @@
     &quot;accountId&quot;: &quot;cf934aa5-8b1b-4eca-9098-cd69f9f7dc69&quot;
   }
 }</component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 0
 }</component>
@@ -54,18 +54,36 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.analyze_temporal_performance.executor": "Run",
+    "Python.camera_page.executor": "Run",
+    "Python.camera_worker.executor": "Run",
     "Python.dashboard_page.executor": "Run",
+    "Python.fusion_page.executor": "Run",
     "Python.main.executor": "Run",
+    "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "v2-fusion"
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "v2-fusion",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.lookFeel"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/pages" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-3944b0c99280-6d6dccd035ac-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-253.30387.127" />
+        <option value="bundled-python-sdk-b63d5a1f7c97-b61e75351b1f-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-261.22158.340" />
       </set>
     </attachedChunks>
   </component>
@@ -78,6 +96,9 @@
       <updated>1769545167450</updated>
     </task>
     <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

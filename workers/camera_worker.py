@@ -38,7 +38,7 @@ class CameraWorker(QObject):
         self._stop = False
         frame_idx = 0
 
-        self._cap = cv2.VideoCapture(self.cam_index)
+        self._cap = cv2.VideoCapture("/dev/video2", cv2.CAP_V4L2)
         self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         self._cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
         self._cap.set(cv2.CAP_PROP_FPS, self.fps)

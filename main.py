@@ -39,6 +39,7 @@ from pages.fusion_page import FusionPage
 from pages.dashboard_page import DashboardPage
 from pages.about_page import AboutPage
 from pages.benchmark_page import BenchmarkPage
+from pages.BenchmarkPage import BenchmarkPage
 
 
 
@@ -230,6 +231,7 @@ class MainWindow(QMainWindow):
         self.fusion_page = FusionPage(self)
         self.dashboard_page = DashboardPage(self)
         self.about_page = AboutPage(self)
+        self.BenchmarkPage = BenchmarkPage(self)
 
         self.stack.addWidget(self.home_page)
         self.stack.addWidget(self.imu_page)
